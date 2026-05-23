@@ -1,0 +1,89 @@
+{
+  "name": "flatview",
+  "version": "0.1.0",
+  "description": "Local CSV viewer and charting desktop app for Windows 11.",
+  "main": "dist/main/index.js",
+  "type": "module",
+  "author": "FlatView",
+  "license": "MIT",
+  "scripts": {
+    "dev": "concurrently -k -s first \"npm:dev:renderer\" \"npm:dev:electron\"",
+    "dev:renderer": "vite --host 127.0.0.1",
+    "dev:electron": "wait-on tcp:127.0.0.1:5173 && npm run build:electron && set VITE_DEV_SERVER_URL=http://127.0.0.1:5173&& set ELECTRON_RUN_AS_NODE=&& electron .",
+    "start": "npm run build && set ELECTRON_RUN_AS_NODE=&& electron .",
+    "build:electron": "tsc -p tsconfig.electron.json",
+    "build:renderer": "vite build",
+    "build": "npm run build:electron && npm run build:renderer && npm run check",
+    "typecheck": "tsc -p tsconfig.electron.json --noEmit && tsc -p tsconfig.renderer.json --noEmit",
+    "test": "npm run build:electron && node --test tests/*.test.js",
+    "check": "node scripts/check-project.js",
+    "icon": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/create-icon.ps1",
+    "verify": "npm run typecheck && npm test && npm run build:renderer && npm run check",
+    "package": "npm run package:win",
+    "package:win": "npm run icon && npm run build && electron-builder --win nsis portable",
+    "dist": "npm run icon && npm run verify && electron-builder --win"
+  },
+  "keywords": [
+    "electron",
+    "csv",
+    "viewer",
+    "chart"
+  ],
+  "devDependencies": {
+    "@types/node": "^25.9.1",
+    "@types/react": "^19.2.15",
+    "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "^6.0.2",
+    "concurrently": "^9.2.1",
+    "electron": "^42.2.0",
+    "electron-builder": "^26.0.0",
+    "typescript": "^6.0.3",
+    "vite": "^8.0.14",
+    "wait-on": "^9.0.10"
+  },
+  "build": {
+    "appId": "com.flatview.desktop",
+    "productName": "FlatView",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "build/icon.ico",
+      "package.json"
+    ],
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "artifactName": "${productName}-Setup-${version}-${arch}.${ext}",
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    },
+    "portable": {
+      "artifactName": "${productName}-Portable-${version}-${arch}.${ext}"
+    }
+  },
+  "dependencies": {
+    "lucide-react": "^1.16.0",
+    "react": "^19.2.6",
+    "react-dom": "^19.2.6",
+    "recharts": "^3.8.1"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": ["node"],
+    "rootDir": "src",
+    "outDir": "dist"
+  },
+  "include": [
+    "src/main/**/*.ts",
+    "src/preload/**/*.mts",
+    "src/shared/**/*.ts",
+    "src/types/**/*.d.ts"
+  ]
+}
